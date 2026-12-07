@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#20342d">
+<title>映前 · AIGC 工作流收集台</title>
+<style>
+:root{--ink:#20342d;--paper:#f5f4ed;--line:#cfD4c8;--muted:#526457;--accent:#c6e39d;--white:#fdfdf8;font:16px/1.65 "DM Sans","PingFang TC","Noto Sans CJK TC",system-ui,sans-serif;color:var(--ink);background:var(--paper)}
+*{box-sizing:border-box}body{margin:0}header{background:var(--ink);color:var(--white)}.bar,main,footer{width:min(1240px,calc(100% - 64px));margin:auto}.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:70px}.brand{font-size:23px;font-weight:800;letter-spacing:.09em}.mark{color:var(--accent);margin-right:9px}.brand small{font-size:12px;letter-spacing:.12em;font-weight:500}.tabs{display:flex;gap:8px}.tabs button{background:transparent;color:#d5dfd2;border:1px solid transparent}.tabs [aria-pressed=true]{color:var(--ink);background:var(--accent)}
+main{padding:44px 0 30px}.intro{padding:0 0 22px;border-bottom:2px solid var(--ink);margin-bottom:24px}.intro p{margin:6px 0 0;color:var(--muted)}h1,h2,h3,p{margin:0}h1{font:700 clamp(30px,4vw,51px)/1.2 "Noto Serif CJK TC","Songti TC",serif;letter-spacing:-.03em}h2{font-size:21px}h3{font-size:17px}.grid{display:grid;grid-template-columns:minmax(260px,.8fr) minmax(0,1.3fr);gap:24px;align-items:start}.panel{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:22px}.panelHead,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.panelHead{margin-bottom:14px}.hint,small{font-size:13px;color:var(--muted)}button,input,textarea,select{font:inherit}button,.file{border:1px solid var(--line);background:var(--white);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer;font-size:14px;font-weight:600}.primary{color:var(--white);background:var(--ink);border-color:var(--ink);padding:10px 18px}button:hover,.file:hover{box-shadow:inset 0 0 0 1px currentColor}button:disabled{opacity:.48;cursor:default}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #688a40;outline-offset:2px}
+textarea,input,select{color:var(--ink);background:#fff;border:1px solid #a9b5a6;border-radius:5px;padding:9px;width:100%}textarea{resize:vertical;min-height:5em}#script{min-height:265px;margin:10px 0;font-size:15px;line-height:1.85}.drag{outline:3px dashed #688a40}.actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.toolbar{margin-top:15px;border-top:1px solid var(--line);padding-top:16px}.shot{padding:18px 0;border-top:1px solid var(--line)}.shotTitle{display:flex;align-items:baseline;gap:12px}.num{font:14px/1.5 "IBM Plex Mono",monospace;color:var(--muted)}.excerpt{white-space:pre-wrap;margin:6px 0 10px;font-size:14px;color:var(--muted);overflow-wrap:anywhere}.skill{border-left:3px solid #a7c287;padding-left:12px;margin:13px 0}.stage{font-size:12px;color:#3c5632;background:#e6eedc;padding:2px 7px;border-radius:4px;margin-right:8px}.skill p,.item p{font-size:14px;margin-top:3px}.why{color:var(--muted)}a{color:#245037;text-underline-offset:3px;overflow-wrap:anywhere}#plan{overflow-wrap:anywhere}.empty{padding:24px 0;color:var(--muted)}[hidden]{display:none!important}.catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:12px;margin-top:16px}.item{border:1px solid var(--line);background:var(--white);border-radius:9px;padding:17px;overflow-wrap:anywhere}.item h3{margin-top:6px}form{display:grid;gap:10px;margin-top:14px;max-width:680px}label{display:block;font-size:14px;font-weight:650}summary{cursor:pointer;font-weight:700}.notice{color:#814116;font-size:14px}.notice:not(:empty){margin:10px 0}footer{padding:16px 0 30px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+@media(max-width:780px){.grid{grid-template-columns:1fr}.bar,main,footer{width:calc(100% - 32px)}main{padding-top:25px}.brand small{display:none}.panel{padding:16px}#script{min-height:190px}.bar{min-height:60px}.tabs{gap:3px}.tabs button{padding:6px 9px}}
+</style>
+</head>
+<body>
+<header><div class="bar"><div class="brand"><span class="mark" aria-hidden="true">◧</span>映前 <small>FRAME DESK</small></div><nav class="tabs" aria-label="工作區"><button id="workTab" aria-pressed="true">劇本工作台</button><button id="libTab" aria-pressed="false">資源庫</button></nav></div></header>
+<main>
+<div class="intro"><h1 id="heading">劇本工作台</h1><p id="subtitle">拆解分鏡，整理每個鏡頭需要的生圖資源。</p></div>
+<p id="storageNote" class="notice" role="status"></p>
+<section id="work" class="grid">
+<div class="panel" id="dropzone"><div class="panelHead"><h2><label for="script" style="font-size:inherit">劇本草稿</label></h2><button id="sample">載入示例</button></div>
+<p class="hint" id="formatHint">每鏡以空行或「分鏡 1」等標題分隔。</p>
+<textarea id="script" aria-describedby="formatHint" placeholder="分鏡 1｜雨夜月台&#10;遠景，從月台草圖生成雨夜的車站。"></textarea>
+<div class="row"><button id="import">匯入文字檔</button><input type="file" id="file" accept=".txt,.md,text/plain,text/markdown" hidden><small>可拖入 .txt 或 .md</small></div>
+<div class="toolbar"><button id="generate" class="primary">整理分鏡資源 →</button><p id="message" class="notice" role="status"></p></div></div>
+<div class="panel"><div class="panelHead"><h2>分鏡資源清單</h2><small id="count" aria-live="polite"></small></div><div id="plan"></div><div class="actions toolbar" id="exports" hidden><button id="md">匯出 Markdown</button><button id="json">匯出 Agent JSON</button></div></div>
+</section>
+<section id="library" hidden><details class="panel"><summary>新增素材或技能連結</summary>
+<form id="add"><label>資源名稱<input name="name" required maxlength="100"></label><label>連結<input name="url" type="url" required placeholder="https://"></label><label>製作階段<select name="stage"><option>素材準備</option><option>構圖控制</option><option>圖像生成</option><option>局部修整</option><option>交付輸出</option></select></label><label>匹配詞（用逗號分隔，可加入簡體或英文別名）<input name="keywords" required placeholder="雨景，雨夜，rain" maxlength="450"></label><label>使用說明<textarea name="note" required maxlength="1000"></textarea></label><div><button class="primary">加入資源庫</button></div><p id="formNote" class="notice" role="status"></p></form></details>
+<div class="row toolbar"><label for="search">搜尋資源</label><small id="libCount"></small></div><input id="search" type="search" placeholder="輸入名稱、階段或匹配詞"><div id="cards" class="catalog"></div>
+</section></main>
+<footer>映前 · AIGC 工作流收集台　／　<a href="https://www.zhihu.com/pin/2113197254261609280" target="_blank" rel="noopener noreferrer">知乎構想來源</a></footer>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const base = 'https://comfyanonymous.github.io/ComfyUI_examples/';
+const stages = ['素材準備','構圖控制','圖像生成','局部修整','交付輸出'];
+const builtins = [
+  {id:'layout',name:'ControlNet 構圖與姿勢控制',stage:'構圖控制',url:base+'controlnet/',keywords:'姿勢 姿势 姿态 姿態 骨架 輪廓 轮廓 線稿 线稿 深度圖 深度图 構圖 构图 pose depth canny',note:'備好姿勢、邊緣或深度控制圖，選擇與底模及控制圖類型相符的 ControlNet。'},
+  {id:'base',name:'SDXL 基礎生圖',stage:'圖像生成',url:base+'sdxl/',keywords:'文生圖 文生图 sdxl text-to-image',note:'把本鏡的主體、環境、光線與景別寫進提示詞，先生成一張構圖候選。'},
+  {id:'variation',name:'Img2Img 參考圖變體',stage:'圖像生成',url:base+'img2img/',keywords:'參考圖 参考图 草圖 草图 底圖 底图 變體 变体 改畫 改画 img2img sketch',note:'準備草圖或前一鏡的圖，調整降噪強度，在保留原圖構圖與改動幅度之間取捨。'},
+  {id:'style',name:'LoRA 角色與畫風',stage:'圖像生成',url:base+'lora/',keywords:'同一角色 同一位 同一名 同一套 角色一致 人物一致 畫風 画风 水彩 風格統一 风格统一 lora watercolor',note:'準備與底模相容的角色或風格 LoRA，跨鏡沿用模型與觸發詞，再檢查一致性。'},
+  {id:'repair',name:'Inpainting 局部重繪',stage:'局部修整',url:base+'inpaint/',keywords:'局部 遮罩 蒙版 修補 修补 重繪 重绘 去除 擦除 inpaint mask',note:'備好原圖，用遮罩框出要修整的區域，生成後核對邊界及光線。'},
+  {id:'delivery',name:'模型放大與輸出',stage:'交付輸出',url:base+'upscale_models/',keywords:'放大 高解析 高清 4k 8k 印刷 海報 海报 upscale poster',note:'使用定稿圖與放大模型產生交付版本，核對輸出尺寸及細節。'}
+].map(r => ({...r,keywords:r.keywords.split(' ')}));
+const sample = '分鏡 1｜雨夜月台\n遠景。根據月台草圖生成雨夜車站，依線稿保留屋簷的輪廓。\n\n分鏡 2｜回頭\n中景。同一角色回望車燈，沿用前一鏡的水彩畫風。\n\n分鏡 3｜海報定稿\n局部修補車窗的反光，將定稿放大至 4K 海報。';
+const storageKey = 'frame-desk.v1';
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(storageKey) || '{}') || {}; }
+catch { $('storageNote').textContent = '目前無法讀取本機草稿，可繼續編輯並匯出。'; }
+const validUrl = value => { try { return ['http:','https:'].includes(new URL(value).protocol); } catch { return false; } };
+const validResource = r => r && ['id','name','url','note'].every(k=>typeof r[k]==='string') && validUrl(r.url) && stages.includes(r.stage) && Array.isArray(r.keywords) && r.keywords.every(k=>typeof k==='string' && k.length);
+let custom = Array.isArray(saved.custom) ? saved.custom.filter(validResource) : [];
+$('script').value = typeof saved.script === 'string' ? saved.script : '';
+let plan = [];
+function persist() {
+  try { localStorage.setItem(storageKey,JSON.stringify({script:$('script').value,custom})); }
+  catch { $('storageNote').textContent='此瀏覽器無法儲存草稿，請在離開前匯出清單。'; }
+}
+function el(tag, text, cls) {
+  const node=document.createElement(tag);
+  if(text !== undefined) node.textContent=text;
+  if(cls) node.className=cls;
+  return node;
+}
+function link(r) {
+  const a=el('a',r.name); a.href=r.url; a.target='_blank'; a.rel='noopener noreferrer'; return a;
+}
+function allResources(){return [...builtins,...custom];}
+const sceneHead=/^(?:#{1,6}\s+|(?:分[鏡镜]|[鏡镜][頭头]|場景|场景|場次|场次|第\s*[\d一二三四五六七八九十百]+\s*[幕場场鏡镜])\s*[:：#]?\s*[\d一二三四五六七八九十百]*|(?:scene|shot)\s+\d+\b|(?:INT|EXT|INT\/EXT)\.\s)/i;
+function splitScenes(script) {
+  const groups=[]; let lines=[];
+  function flush(){ if(lines.length) groups.push(lines); lines=[]; }
+  const rows=script.replace(/\r\n?/g,'\n').split('\n').map(s=>s.trim());
+  const headed=rows.some(line=>sceneHead.test(line));
+  for(const row of rows) {
+    if(!row){ if(!headed) flush(); continue; }
+    if(sceneHead.test(row)) flush();
+    lines.push(row);
+  }
+  flush();
+  return groups.map((rows,i)=>{
+    const titled=sceneHead.test(rows[0]) && rows.length>1;
+    return {number:i+1,title:titled ? rows[0].replace(/^#+\s*/,'') : '分鏡 '+(i+1),script:(titled?rows.slice(1):rows).join('\n')};
+  });
+}
+function makePlan(script) {
+  return splitScenes(script).map(shot=>{
+    const content=(shot.title+' '+shot.script).normalize('NFKC').toLowerCase();
+    const resources=[];
+    for(const r of allResources()){
+      const matched=r.keywords.filter(k=>content.includes(k.normalize('NFKC').toLowerCase()));
+      if(matched.length) resources.push({...r,matched,reason:'命中「'+matched.join('、')+'」'});
+    }
+    if(!resources.some(r=>r.stage==='圖像生成')){
+      resources.push({...builtins.find(r=>r.id==='base'),matched:[],reason:'本鏡的基礎生圖步驟'});
+    }
+    resources.sort((a,b)=>stages.indexOf(a.stage)-stages.indexOf(b.stage));
+    return {...shot,resources};
+  });
+}
+function renderPlan(){
+  const host=$('plan'); host.replaceChildren();
+  $('exports').hidden=!plan.length;
+  $('count').textContent=plan.length ? plan.length+' 個分鏡 · '+new Set(plan.flatMap(s=>s.resources.map(r=>r.url))).size+' 項資源' : '';
+  if(!plan.length){host.append(el('p','貼上劇本或載入示例，再按「整理分鏡資源」。','empty'));return;}
+  for(const s of plan){
+    const section=el('article',undefined,'shot'), title=el('div',undefined,'shotTitle');
+    title.append(el('span',String(s.number).padStart(2,'0'),'num'),el('h3',s.title));
+    section.append(title,el('p',s.script,'excerpt'));
+    for(const r of s.resources){
+      const item=el('div',undefined,'skill');
+      item.append(el('span',r.stage,'stage'),link(r),el('p',r.note),el('p',r.reason,'why'));
+      section.append(item);
+    }
+    host.append(section);
+  }
+}
+function invalidate(){plan=[];renderPlan();persist();$('message').textContent='';}
+$('script').addEventListener('input',invalidate);
+$('generate').onclick=()=>{
+  plan=makePlan($('script').value); renderPlan();
+  $('message').textContent=plan.length?'已整理。':'請先輸入劇本或載入示例。';
+  if(plan.length && matchMedia('(max-width:780px)').matches) $('count').scrollIntoView({block:'start'});
+};
+$('sample').onclick=()=>{
+  if($('script').value.trim() && $('script').value!==sample && !confirm('用示例取代目前的劇本草稿？')) return;
+  $('script').value=sample; invalidate(); $('generate').click();
+};
+async function importFile(file){
+  if(!file) return;
+  if(!/\.(txt|md)$/i.test(file.name) || file.size>1024*1024){$('message').textContent='請選擇 1 MB 以內的 .txt 或 .md 檔。';return;}
+  try{
+    const value=await file.text();
+    if(!value.trim()){ $('message').textContent='檔案沒有劇本內容。';return; }
+    if($('script').value.trim() && !confirm('用匯入的文字取代目前的劇本草稿？')) return;
+    $('script').value=value;invalidate();$('message').textContent='已匯入，可開始整理。';
+  }catch{$('message').textContent='讀取失敗，請重新選擇文字檔。';}
+}
+$('import').onclick=()=>$('file').click();
+$('file').onchange=e=>{importFile(e.target.files[0]);e.target.value='';};
+const drop=$('dropzone');
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('drag');};
+drop.ondragleave=()=>drop.classList.remove('drag');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('drag');importFile(e.dataTransfer.files[0]);};
+function renderLibrary(){
+  const host=$('cards');host.replaceChildren();
+  const search=$('search').value.trim().toLowerCase();
+  const rows=allResources().filter(r=>[r.name,r.stage,r.note,...r.keywords].join(' ').toLowerCase().includes(search));
+  $('libCount').textContent=rows.length+' 項資源';
+  if(!rows.length)host.append(el('p','沒有符合的資源。','empty'));
+  for(const r of rows){
+    const item=el('article',undefined,'item'),heading=el('h3');heading.append(link(r));
+    item.append(el('span',r.stage,'stage'),heading,el('p',r.note),el('p','匹配詞 · '+r.keywords.join('、'),'hint'));
+    if(custom.includes(r)){
+      const remove=el('button','移除');remove.onclick=()=>{
+        if(!confirm('移除「'+r.name+'」？')) return;
+        custom=custom.filter(x=>x!==r);invalidate();renderLibrary();
+      };item.append(remove);
+    }
+    host.append(item);
+  }
+}
+$('search').oninput=renderLibrary;
+$('add').onsubmit=e=>{
+  e.preventDefault();const form=e.target, f=new FormData(form);
+  const text=name=>String(f.get(name)).trim();
+  const r={id:'custom-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),name:text('name'),url:text('url'),stage:text('stage'),note:text('note'),keywords:[...new Set(text('keywords').split(/[,，、;；\n]+/).map(s=>s.trim()).filter(Boolean))]};
+  if(!r.name||!r.note||!validUrl(r.url)||!r.keywords.length){$('formNote').textContent='請填寫名稱、說明、匹配詞，以及 http 或 https 連結。';return;}
+  custom.push(r);invalidate();form.reset();$('search').value='';renderLibrary();$('formNote').textContent='已加入，整理劇本時會使用這項資源。';
+};
+function tab(lib){
+  $('work').hidden=lib;$('library').hidden=!lib;
+  $('libTab').setAttribute('aria-pressed',String(lib));$('workTab').setAttribute('aria-pressed',String(!lib));
+  $('heading').textContent=lib?'資源庫':'劇本工作台';
+  $('subtitle').textContent=lib?'收藏可重複使用的素材、技能與工作流連結。':'拆解分鏡，整理每個鏡頭需要的生圖資源。';
+  if(lib)renderLibrary();
+}
+$('libTab').onclick=()=>tab(true);$('workTab').onclick=()=>tab(false);
+function download(ext,content,mime){
+  const url=URL.createObjectURL(new Blob([content],{type:mime}));
+  const a=el('a');a.href=url;a.download='aigc-shot-plan.'+ext;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+$('json').onclick=()=>download('json',JSON.stringify({version:1,shots:plan},null,2),'application/json');
+$('md').onclick=()=>{
+  const lines=['# 分鏡生圖工作清單',''];
+  for(const s of plan){lines.push('## '+s.number+'. '+s.title,'',...s.script.split('\n').map(l=>'> '+l),'');
+    for(const r of s.resources)lines.push('- **'+r.stage+' · '+r.name+'**','  - '+r.note,'  - '+r.reason,'  - '+r.url);
+    lines.push('');
+  }
+  download('md',lines.join('\n'),'text/markdown;charset=utf-8');
+};
+renderPlan();
+</script>
+</body></html>
